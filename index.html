@@ -7,152 +7,241 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-/* ── 잠금화면 ── */
-#lock-screen{position:fixed;inset:0;background:#080c10;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;font-family:'Noto Sans KR',sans-serif}
-.lock-brand{font-family:'Bebas Neue',cursive;font-size:48px;letter-spacing:4px;background:linear-gradient(135deg,#fff 0%,#0052ff 55%,#f7931a 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.lock-sub{font-family:'Space Mono',monospace;font-size:10px;color:#3d444d;letter-spacing:2px;margin-top:-16px}
-.lock-box{display:flex;flex-direction:column;align-items:center;gap:12px;background:#0d1117;border:1px solid #2a3444;border-radius:6px;padding:32px 40px;min-width:280px}
-.lock-label{font-family:'Space Mono',monospace;font-size:10px;color:#7d8590;letter-spacing:2px}
-.lock-input{background:#080c10;border:1px solid #2a3444;border-radius:3px;color:#e6edf3;font-family:'Space Mono',monospace;font-size:18px;letter-spacing:4px;padding:10px 18px;outline:none;text-align:center;width:100%;transition:border-color .2s;box-sizing:border-box}
-.lock-input:focus{border-color:#0052ff}
-.lock-btn{background:#0052ff;border:none;border-radius:3px;color:#fff;cursor:pointer;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;padding:10px 32px;width:100%;transition:opacity .2s}
-.lock-btn:hover{opacity:.85}
-.lock-btn.danger{background:#f85149}
-.lock-err{font-family:'Space Mono',monospace;font-size:10px;color:#f85149;letter-spacing:1px;min-height:16px}
-.lock-ok{font-family:'Space Mono',monospace;font-size:10px;color:#3fb950;letter-spacing:1px;min-height:16px}
+/* ════════════════════════════════
+   전체 변수 & 리셋
+════════════════════════════════ */
+:root {
+  --bg:#080c10; --sur:#0d1117; --bdr:#1c2330; --bdrb:#2a3444;
+  --ada:#0052ff; --adaglow:rgba(0,82,255,.15);
+  --btc:#f7931a; --btcglow:rgba(247,147,26,.15);
+  --tx:#e6edf3; --muted:#7d8590; --dim:#3d444d;
+  --green:#3fb950; --red:#f85149; --accent:#58a6ff;
+  --mono:'Space Mono',monospace; --sans:'Noto Sans KR',sans-serif; --disp:'Bebas Neue',cursive;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(var(--bdr) 1px,transparent 1px),linear-gradient(90deg,var(--bdr) 1px,transparent 1px);
+  background-size:40px 40px;opacity:.3;pointer-events:none;z-index:0}
+a{color:inherit;text-decoration:none}
 
-/* ── 설정 모달 ── */
+/* ════════════════════════════════
+   잠금화면 & 비번 모달
+════════════════════════════════ */
+#lock{position:fixed;inset:0;background:var(--bg);z-index:9999;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px}
+.lk-brand{font-family:var(--disp);font-size:48px;letter-spacing:4px;
+  background:linear-gradient(135deg,#fff 0%,var(--ada) 55%,var(--btc) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.lk-sub{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:2px;margin-top:-16px}
+.lk-box{display:flex;flex-direction:column;align-items:center;gap:12px;
+  background:var(--sur);border:1px solid var(--bdrb);border-radius:6px;padding:32px 40px;min-width:280px}
+.lk-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px}
+.lk-inp{background:var(--bg);border:1px solid var(--bdrb);border-radius:3px;color:var(--tx);
+  font-family:var(--mono);font-size:18px;letter-spacing:4px;padding:10px 18px;
+  outline:none;text-align:center;width:100%;transition:border-color .2s}
+.lk-inp:focus{border-color:var(--ada)}
+.lk-btn{background:var(--ada);border:none;border-radius:3px;color:#fff;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:2px;padding:10px;width:100%;transition:opacity .2s}
+.lk-btn:hover{opacity:.85}
+.lk-err{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:1px;min-height:16px}
+
 #pw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:8888;align-items:center;justify-content:center}
 #pw-modal.show{display:flex}
-.pw-modal-box{background:#0d1117;border:1px solid #2a3444;border-radius:6px;padding:28px 32px;width:320px;display:flex;flex-direction:column;gap:14px}
-.pw-modal-title{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;color:#7d8590;border-bottom:1px solid #1c2330;padding-bottom:10px}
-.pw-modal-row{display:flex;flex-direction:column;gap:5px}
-.pw-modal-row label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.5px;color:#3d444d;text-transform:uppercase}
-.pw-modal-row input{background:#080c10;border:1px solid #2a3444;border-radius:3px;color:#e6edf3;font-family:'Space Mono',monospace;font-size:14px;padding:8px 12px;outline:none;transition:border-color .2s}
-.pw-modal-row input:focus{border-color:#0052ff}
-.pw-modal-btns{display:flex;gap:8px;margin-top:4px}
-.pw-modal-btns button{flex:1;border:none;border-radius:3px;padding:9px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:opacity .2s}
-.pw-modal-btns button:hover{opacity:.8}
-.btn-save{background:#0052ff;color:#fff}
-.btn-cancel{background:#2a3444;color:#7d8590}
-.pw-modal-msg{font-family:'Space Mono',monospace;font-size:9px;min-height:14px;letter-spacing:1px}
+.pm-box{background:var(--sur);border:1px solid var(--bdrb);border-radius:6px;padding:28px 32px;width:320px;display:flex;flex-direction:column;gap:14px}
+.pm-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);border-bottom:1px solid var(--bdr);padding-bottom:10px}
+.pm-row{display:flex;flex-direction:column;gap:5px}
+.pm-row label{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+.pm-row input{background:var(--bg);border:1px solid var(--bdrb);border-radius:3px;color:var(--tx);
+  font-family:var(--mono);font-size:14px;padding:8px 12px;outline:none;transition:border-color .2s}
+.pm-row input:focus{border-color:var(--ada)}
+.pm-btns{display:flex;gap:8px}
+.pm-btns button{flex:1;border:none;border-radius:3px;padding:9px;font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer}
+.pm-save{background:var(--ada);color:#fff}
+.pm-cancel{background:var(--bdrb);color:var(--muted)}
+.pm-msg{font-family:var(--mono);font-size:9px;min-height:14px;letter-spacing:1px}
 
-/* ── 설정 버튼 (헤더) ── */
-.settings-btn{background:transparent;border:1px solid #2a3444;color:#7d8590;padding:7px 12px;font-size:13px;cursor:pointer;border-radius:2px;transition:all .2s;margin-right:6px}
-.settings-btn:hover{border-color:#0052ff;color:#e6edf3}
+/* ════════════════════════════════
+   레이아웃 래퍼
+════════════════════════════════ */
+.w{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:0 20px 64px}
+
+/* ════════════════════════════════
+   헤더
+════════════════════════════════ */
+header{display:flex;align-items:flex-end;justify-content:space-between;
+  padding:30px 0 22px;border-bottom:1px solid var(--bdrb);margin-bottom:22px}
+.brand{font-family:var(--disp);font-size:50px;letter-spacing:4px;line-height:1;
+  background:linear-gradient(135deg,#fff 0%,var(--ada) 55%,var(--btc) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.brand-sub{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.hdr-r{text-align:right}
+.ts{font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:8px}
+.hdr-btns{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.ref-btn{background:var(--bdrb);border:1px solid var(--bdrb);color:var(--tx);
+  padding:7px 18px;font-family:var(--mono);font-size:10px;letter-spacing:1px;
+  cursor:pointer;border-radius:2px;transition:all .2s}
+.ref-btn:hover{background:var(--ada);border-color:var(--ada)}
+.ref-btn.loading{opacity:.5;cursor:not-allowed}
+.set-btn{background:transparent;border:1px solid var(--bdrb);color:var(--muted);
+  padding:7px 12px;font-size:13px;cursor:pointer;border-radius:2px;transition:all .2s}
+.set-btn:hover{border-color:var(--ada);color:var(--tx)}
+
+/* ════════════════════════════════
+   요약 바
+════════════════════════════════ */
+.mbar{display:flex;background:var(--sur);border:1px solid var(--bdrb);border-radius:4px;margin-bottom:18px;overflow:hidden}
+.mbi{flex:1;padding:11px 14px;border-right:1px solid var(--bdr);display:flex;flex-direction:column;gap:4px}
+.mbi:last-child{border-right:none}
+.mbi-l{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
+.mbi-v{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--tx)}
+
+/* ════════════════════════════════
+   가격 카드
+════════════════════════════════ */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+.pc{background:var(--sur);border:1px solid var(--bdrb);padding:24px 28px;border-radius:4px;position:relative;overflow:hidden}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.pc.ada::before{background:linear-gradient(90deg,var(--ada),transparent)}
+.pc.btc::before{background:linear-gradient(90deg,var(--btc),transparent)}
+.cl{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.cd{width:7px;height:7px;border-radius:50%}
+.ada .cd{background:var(--ada);box-shadow:0 0 7px var(--ada)}
+.btc .cd{background:var(--btc);box-shadow:0 0 7px var(--btc)}
+.cn{font-family:var(--mono);font-size:10px;letter-spacing:3px;color:var(--muted)}
+.ulive{display:inline-flex;align-items:center;gap:5px;background:rgba(0,163,255,.08);
+  border:1px solid rgba(0,163,255,.25);border-radius:2px;padding:2px 7px;
+  font-family:var(--mono);font-size:8px;color:#00a3ff;letter-spacing:1px}
+.ulive::before{content:'●';font-size:5px;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.pusd{font-family:var(--disp);font-size:46px;letter-spacing:2px;line-height:1;color:#fff;margin-bottom:3px}
+.pkrw{font-family:var(--mono);font-size:19px;color:#bbb;margin-bottom:11px}
+.psub{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chg{font-family:var(--mono);font-size:11px;font-weight:700;padding:3px 9px;border-radius:2px}
+.chg.up{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.chg.dn{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.phl{font-family:var(--mono);font-size:9px;color:var(--muted)}
+.kp{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:2px}
+.kp.pos{color:var(--red);background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.2)}
+.kp.neg{color:var(--green);background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.2)}
+.cbg{position:absolute;right:14px;bottom:-10px;font-family:var(--disp);font-size:88px;opacity:.04;pointer-events:none;user-select:none}
+
+/* ════════════════════════════════
+   섹션 공통
+════════════════════════════════ */
+.sec{margin-bottom:22px}
+.sh{display:flex;align-items:center;gap:9px;margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--bdr)}
+.stag{font-family:var(--mono);font-size:8px;letter-spacing:2px;padding:3px 8px;border-radius:2px;text-transform:uppercase}
+.stag-chain{background:rgba(63,185,80,.1);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.stag-news{background:rgba(88,166,255,.1);color:var(--accent);border:1px solid rgba(88,166,255,.3)}
+.stag-ada{background:var(--adaglow);color:var(--ada);border:1px solid rgba(0,82,255,.3)}
+.stag-btc{background:var(--btcglow);color:var(--btc);border:1px solid rgba(247,147,26,.3)}
+.stag-red{background:rgba(255,69,0,.1);color:#ff6030;border:1px solid rgba(255,69,0,.3)}
+.stag-kr{background:rgba(255,75,75,.1);color:#ff6b6b;border:1px solid rgba(255,75,75,.3)}
+.st{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:1px}
+.sa{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--dim);cursor:pointer;transition:color .15s}
+.sa:hover{color:var(--accent)}
+
+/* ════════════════════════════════
+   온체인 메트릭
+════════════════════════════════ */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px}
+.mc{background:var(--sur);border:1px solid var(--bdr);padding:13px 15px;border-radius:3px;transition:border-color .2s}
+.mc:hover{border-color:var(--bdrb)}
+.ml{font-family:var(--mono);font-size:8px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;margin-bottom:6px}
+.mv{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--tx);line-height:1}
+.ms{font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:4px}
+
+/* ════════════════════════════════
+   피드
+════════════════════════════════ */
+.ngrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ngrid .sec{margin-bottom:0}
+.flist{display:flex;flex-direction:column;gap:3px}
+.fi{background:var(--sur);border:1px solid var(--bdr);padding:11px 15px;
+  display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;
+  border-radius:3px;transition:all .15s}
+.fi:hover{border-color:var(--bdrb);background:#0f1520}
+.fi:hover .ft{color:var(--accent)}
+.fi:hover .fa{color:var(--accent)}
+.fdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.fc{min-width:0;flex:1}
+.ft{font-size:12px;color:var(--tx);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s;line-height:1.4}
+.fm{font-family:var(--mono);font-size:9px;color:var(--dim);display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.fsrc{color:var(--muted)}
+.fa{font-family:var(--mono);font-size:11px;color:var(--dim);transition:color .15s;flex-shrink:0}
+.pill-ada{background:var(--adaglow);color:var(--ada);border:1px solid rgba(0,82,255,.3);padding:1px 5px;border-radius:2px;font-size:8px}
+.pill-btc{background:var(--btcglow);color:var(--btc);border:1px solid rgba(247,147,26,.3);padding:1px 5px;border-radius:2px;font-size:8px}
+
+/* ════════════════════════════════
+   링크 모음
+════════════════════════════════ */
+.lg{margin-bottom:15px}
+.lgt{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--bdr)}
+.lcs{display:flex;gap:5px;flex-wrap:wrap}
+.lk{font-family:var(--mono);font-size:9px;color:var(--muted);text-decoration:none;
+  padding:4px 11px;border:1px solid var(--bdr);border-radius:2px;transition:all .15s;letter-spacing:.5px}
+.lk:hover{color:var(--tx);border-color:var(--bdrb)}
+
+/* ════════════════════════════════
+   스켈레톤 & 상태
+════════════════════════════════ */
+.sk{background:var(--bdr);border-radius:2px;animation:shim 1.5s infinite;display:inline-block}
+@keyframes shim{0%,100%{opacity:.4}50%{opacity:.8}}
+.smsg{font-family:var(--mono);font-size:10px;color:var(--dim);padding:18px;text-align:center;border:1px dashed var(--bdr);border-radius:3px;line-height:2}
+
+/* ════════════════════════════════
+   푸터
+════════════════════════════════ */
+footer{border-top:1px solid var(--bdr);padding-top:16px;margin-top:38px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+footer p{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1px}
+
+/* ════════════════════════════════
+   반응형
+════════════════════════════════ */
+@media(max-width:768px){
+  .pgrid,.ngrid{grid-template-columns:1fr}
+  .pusd{font-size:34px}
+  .brand{font-size:34px}
+  .mbar{flex-wrap:wrap}
+  .mbi{flex:1 1 40%}
+}
 </style>
 </head>
 <body>
 
-<!-- 비밀번호 잠금 + 설정 모달 -->
-
-<!-- 잠금화면 -->
-<div id="lock-screen">
-  <div class="lock-brand">ADA · BTC</div>
-  <div class="lock-sub">PERSONAL DASHBOARD · PRIVATE</div>
-  <div class="lock-box">
-    <div class="lock-label">🔒 비밀번호 입력</div>
-    <input class="lock-input" id="pw-input" type="password" placeholder="••••••••"
+<!-- ══ 잠금화면 ══ -->
+<div id="lock">
+  <div class="lk-brand">ADA · BTC</div>
+  <div class="lk-sub">PERSONAL DASHBOARD · PRIVATE</div>
+  <div class="lk-box">
+    <div class="lk-label">🔒 비밀번호 입력</div>
+    <input class="lk-inp" id="pw-input" type="password" placeholder="••••••••"
       onkeydown="if(event.key==='Enter')checkPW()">
-    <button class="lock-btn" onclick="checkPW()">ENTER</button>
-    <div class="lock-err" id="pw-err"></div>
+    <button class="lk-btn" onclick="checkPW()">ENTER</button>
+    <div class="lk-err" id="pw-err"></div>
   </div>
 </div>
 
-<!-- 비밀번호 변경 모달 -->
+<!-- ══ 비번 변경 모달 ══ -->
 <div id="pw-modal">
-  <div class="pw-modal-box">
-    <div class="pw-modal-title">🔑 비밀번호 변경</div>
-    <div class="pw-modal-row">
-      <label>현재 비밀번호</label>
-      <input type="password" id="m-cur" placeholder="현재 비밀번호">
-    </div>
-    <div class="pw-modal-row">
-      <label>새 비밀번호</label>
-      <input type="password" id="m-new" placeholder="새 비밀번호">
-    </div>
-    <div class="pw-modal-row">
-      <label>새 비밀번호 확인</label>
-      <input type="password" id="m-confirm" placeholder="다시 입력">
-    </div>
-    <div class="pw-modal-msg" id="m-msg"></div>
-    <div class="pw-modal-btns">
-      <button class="btn-cancel" onclick="closePWModal()">취소</button>
-      <button class="btn-save" onclick="savePW()">변경 저장</button>
+  <div class="pm-box">
+    <div class="pm-title">🔑 비밀번호 변경</div>
+    <div class="pm-row"><label>현재 비밀번호</label><input type="password" id="m-cur"></div>
+    <div class="pm-row"><label>새 비밀번호</label><input type="password" id="m-new"></div>
+    <div class="pm-row"><label>새 비밀번호 확인</label><input type="password" id="m-con"></div>
+    <div class="pm-msg" id="m-msg"></div>
+    <div class="pm-btns">
+      <button class="pm-cancel" onclick="closePW()">취소</button>
+      <button class="pm-save" onclick="savePW()">변경 저장</button>
     </div>
   </div>
 </div>
 
-<script>
-// ── 비밀번호: localStorage에 저장 (없으면 기본값 사용) ──
-const DEFAULT_PW = 'ada2019';
-function getSavedPW(){ return localStorage.getItem('dashboard_pw') || DEFAULT_PW; }
-
-function checkPW(){
-  const v = document.getElementById('pw-input').value;
-  if(v === getSavedPW()){
-    document.getElementById('lock-screen').style.display = 'none';
-    sessionStorage.setItem('unlocked','1');
-  } else {
-    const e = document.getElementById('pw-err');
-    e.textContent = '비밀번호가 틀렸습니다.';
-    document.getElementById('pw-input').value = '';
-    setTimeout(()=>e.textContent='', 2000);
-  }
-}
-
-// 이미 인증된 세션이면 바로 통과
-if(sessionStorage.getItem('unlocked')==='1'){
-  document.getElementById('lock-screen').style.display = 'none';
-}
-
-// ── 설정 모달 ──
-function openPWModal(){
-  document.getElementById('pw-modal').classList.add('show');
-  document.getElementById('m-cur').value = '';
-  document.getElementById('m-new').value = '';
-  document.getElementById('m-confirm').value = '';
-  document.getElementById('m-msg').textContent = '';
-  document.getElementById('m-msg').style.color = '';
-  setTimeout(()=>document.getElementById('m-cur').focus(), 100);
-}
-function closePWModal(){
-  document.getElementById('pw-modal').classList.remove('show');
-}
-function savePW(){
-  const cur     = document.getElementById('m-cur').value;
-  const nw      = document.getElementById('m-new').value;
-  const confirm = document.getElementById('m-confirm').value;
-  const msg     = document.getElementById('m-msg');
-
-  if(cur !== getSavedPW()){
-    msg.style.color = '#f85149';
-    msg.textContent = '현재 비밀번호가 틀렸습니다.';
-    return;
-  }
-  if(nw.length < 4){
-    msg.style.color = '#f85149';
-    msg.textContent = '비밀번호는 4자 이상이어야 합니다.';
-    return;
-  }
-  if(nw !== confirm){
-    msg.style.color = '#f85149';
-    msg.textContent = '새 비밀번호가 일치하지 않습니다.';
-    return;
-  }
-  localStorage.setItem('dashboard_pw', nw);
-  msg.style.color = '#3fb950';
-  msg.textContent = '✓ 비밀번호가 변경되었습니다!';
-  setTimeout(closePWModal, 1200);
-}
-// 모달 바깥 클릭 시 닫기
-document.getElementById('pw-modal').addEventListener('click', function(e){
-  if(e.target === this) closePWModal();
-});
-</script>
+<!-- ══ 메인 ══ -->
 <div class="w">
 
-<!-- 헤더 -->
 <header>
   <div>
     <div class="brand">ADA · BTC</div>
@@ -160,8 +249,8 @@ document.getElementById('pw-modal').addEventListener('click', function(e){
   </div>
   <div class="hdr-r">
     <div class="ts" id="ts">--</div>
-    <div style="display:flex;gap:6px;align-items:center">
-      <button class="settings-btn" onclick="openPWModal()" title="비밀번호 변경">⚙️ 비번 변경</button>
+    <div class="hdr-btns">
+      <button class="set-btn" onclick="openPW()">⚙️ 비번 변경</button>
       <button class="ref-btn" id="refBtn" onclick="loadAll()">⟳ REFRESH ALL</button>
     </div>
   </div>
@@ -193,7 +282,7 @@ document.getElementById('pw-modal').addEventListener('click', function(e){
   <div class="pc btc">
     <div class="cl"><div class="cd"></div><span class="cn">BITCOIN / BTC</span><span class="ulive">UPBIT LIVE</span></div>
     <div class="pusd" id="b-usd">--</div>
-    <div class="pkrw" id="b-krw-price">-- 원</div>
+    <div class="pkrw" id="b-krw-p">-- 원</div>
     <div class="psub">
       <span class="chg" id="b-chg">--</span>
       <span class="phl" id="b-hl"></span>
@@ -214,86 +303,51 @@ document.getElementById('pw-modal').addEventListener('click', function(e){
     <div class="mc"><div class="ml">BTC 빠른 수수료</div><div class="mv"><span class="sk" style="width:60px;height:18px"> </span></div></div>
     <div class="mc"><div class="ml">BTC 보통 수수료</div><div class="mv"><span class="sk" style="width:60px;height:18px"> </span></div></div>
     <div class="mc"><div class="ml">BTC Mempool 대기</div><div class="mv"><span class="sk" style="width:60px;height:18px"> </span></div></div>
-    <div class="mc"><div class="ml">ADA 온체인 탐색기</div><div class="mv" style="font-size:13px"><a href="https://cardanoscan.io" target="_blank" style="color:var(--ada);text-decoration:none">CardanoScan ↗</a></div></div>
-    <div class="mc"><div class="ml">ADA 스테이킹 현황</div><div class="mv" style="font-size:13px"><a href="https://pool.pm/charts" target="_blank" style="color:var(--ada);text-decoration:none">Pool.pm ↗</a></div></div>
-    <div class="mc"><div class="ml">BTC 탐색기</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc);text-decoration:none">Mempool.space ↗</a></div></div>
+    <div class="mc"><div class="ml">ADA 탐색기</div><div class="mv" style="font-size:13px"><a href="https://cardanoscan.io" target="_blank" style="color:var(--ada)">CardanoScan ↗</a></div></div>
+    <div class="mc"><div class="ml">ADA 스테이킹</div><div class="mv" style="font-size:13px"><a href="https://pool.pm/charts" target="_blank" style="color:var(--ada)">Pool.pm ↗</a></div></div>
+    <div class="mc"><div class="ml">BTC 탐색기</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc)">Mempool.space ↗</a></div></div>
   </div>
 </div>
 
-<!-- 뉴스: 2컬럼 레이아웃 -->
-<div class="news-grid">
-
-  <!-- 왼쪽: ADA 뉴스 -->
+<!-- ADA뉴스 + BTC뉴스 2컬럼 -->
+<div class="ngrid" style="margin-bottom:22px">
   <div class="sec">
-    <div class="sh">
-      <span class="stag stag-ada">ADA NEWS</span>
-      <span class="st">카르다노 전용 뉴스</span>
-      <span class="sa" onclick="loadNewsADA()">↻</span>
-    </div>
+    <div class="sh"><span class="stag stag-ada">ADA NEWS</span><span class="st">카르다노 전용 뉴스</span><span class="sa" onclick="loadNewsADA()">↻</span></div>
     <div id="feed-ada" class="flist"><div class="smsg">로딩 중...</div></div>
   </div>
-
-  <!-- 오른쪽: BTC · 크립토 주요 이슈 -->
   <div class="sec">
-    <div class="sh">
-      <span class="stag stag-btc">BTC · CRYPTO</span>
-      <span class="st">주요 이슈</span>
-      <span class="sa" onclick="loadNewsBTC()">↻</span>
-    </div>
+    <div class="sh"><span class="stag stag-btc">BTC · CRYPTO</span><span class="st">주요 이슈</span><span class="sa" onclick="loadNewsBTC()">↻</span></div>
     <div id="feed-btc" class="flist"><div class="smsg">로딩 중...</div></div>
   </div>
-
-</div><!-- /news-grid -->
+</div>
 
 <!-- 국내 뉴스 -->
 <div class="sec">
-  <div class="sh">
-    <span class="stag stag-kr">🇰🇷 국내 뉴스</span>
-    <span class="st">블록미디어 · 코인텔레그래프 KR</span>
-    <span class="sa" onclick="loadKRNews()">↻ 새로고침</span>
-  </div>
-  <div id="feed-kr" class="flist"><div class="smsg">국내 뉴스 로딩 중...</div></div>
+  <div class="sh"><span class="stag stag-kr">🇰🇷 국내 뉴스</span><span class="st">블록미디어 · 코인텔레그래프 KR</span><span class="sa" onclick="loadKR()">↻ 새로고침</span></div>
+  <div id="feed-kr" class="flist"><div class="smsg">로딩 중...</div></div>
 </div>
 
-<!-- CoinDesk 외신 -->
+<!-- CoinDesk -->
 <div class="sec">
-  <div class="sh">
-    <span class="stag stag-news">COINDESK</span>
-    <span class="st">외신 주요 기사</span>
-    <span class="sa" onclick="loadCoinDesk()">↻</span>
-  </div>
+  <div class="sh"><span class="stag stag-news">COINDESK</span><span class="st">외신 주요 기사</span><span class="sa" onclick="loadCD()">↻</span></div>
   <div id="feed-cd" class="flist"><div class="smsg">로딩 중...</div></div>
 </div>
 
-<!-- 커뮤니티: 2컬럼 -->
-<div class="news-grid">
-
+<!-- 커뮤니티 2컬럼 -->
+<div class="ngrid" style="margin-bottom:22px">
   <div class="sec">
-    <div class="sh">
-      <span class="stag stag-red">r/cardano</span>
-      <span class="st">핫 게시글</span>
-      <span class="sa" onclick="loadReddit('cardano','feed-r-ada','var(--ada)')">↻</span>
-    </div>
+    <div class="sh"><span class="stag stag-red">r/cardano</span><span class="st">핫 게시글</span><span class="sa" onclick="loadReddit('cardano','feed-r-ada','var(--ada)')">↻</span></div>
     <div id="feed-r-ada" class="flist"><div class="smsg">로딩 중...</div></div>
   </div>
-
   <div class="sec">
-    <div class="sh">
-      <span class="stag stag-red">r/Bitcoin</span>
-      <span class="st">핫 게시글</span>
-      <span class="sa" onclick="loadReddit('Bitcoin','feed-r-btc','var(--btc)')">↻</span>
-    </div>
+    <div class="sh"><span class="stag stag-red">r/Bitcoin</span><span class="st">핫 게시글</span><span class="sa" onclick="loadReddit('Bitcoin','feed-r-btc','var(--btc)')">↻</span></div>
     <div id="feed-r-btc" class="flist"><div class="smsg">로딩 중...</div></div>
   </div>
-
-</div><!-- /community-grid -->
+</div>
 
 <!-- 링크 모음 -->
 <div class="sec">
-  <div class="sh">
-    <span class="stag stag-news">LINKS</span>
-    <span class="st">주요 링크 모음</span>
-  </div>
+  <div class="sh"><span class="stag stag-news">LINKS</span><span class="st">주요 링크 모음</span></div>
   <div class="lg">
     <div class="lgt">CARDANO / ADA</div>
     <div class="lcs">
@@ -315,7 +369,6 @@ document.getElementById('pw-modal').addEventListener('click', function(e){
       <a class="lk" href="https://coinmarketcap.com/currencies/cardano" target="_blank">CoinMarketCap</a>
       <a class="lk" href="https://cryptopanic.com/?currencies=ADA,BTC" target="_blank">CryptoPanic</a>
       <a class="lk" href="https://www.coindesk.com" target="_blank">CoinDesk</a>
-      <a class="lk" href="https://cointelegraph.com/tags/cardano" target="_blank">CoinTelegraph ADA</a>
       <a class="lk" href="https://alternative.me/crypto/fear-and-greed-index" target="_blank">Fear &amp; Greed</a>
       <a class="lk" href="https://upbit.com/exchange?code=CRIX.UPBIT.KRW-ADA" target="_blank">업비트 ADA</a>
       <a class="lk" href="https://upbit.com/exchange?code=CRIX.UPBIT.KRW-BTC" target="_blank">업비트 BTC</a>
@@ -323,381 +376,169 @@ document.getElementById('pw-modal').addEventListener('click', function(e){
   </div>
 </div>
 
-<!-- 푸터 -->
 <footer>
-  <p>DATA: UPBIT · COINGECKO · MEMPOOL.SPACE · CRYPTOPANIC · COINDESK RSS · REDDIT</p>
+  <p>DATA: UPBIT · COINGECKO · MEMPOOL.SPACE · CRYPTOPANIC · COINDESK · REDDIT</p>
   <p id="ft">LAST UPDATE: --</p>
 </footer>
-
-</div><!-- /w -->
+</div>
 
 <script>
-// ─────────────────────────────────────────────────
-// 유틸
-// ─────────────────────────────────────────────────
-const fmt  = (n, d=2) => n == null ? '--' : Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const fmtB = n => {
-  if (!n && n!==0) return '--';
-  if (n>=1e9) return (n/1e9).toFixed(2)+'B';
-  if (n>=1e6) return (n/1e6).toFixed(2)+'M';
-  if (n>=1e3) return (n/1e3).toFixed(1)+'K';
-  return String(n);
-};
-const $   = id => document.getElementById(id);
-const set = (id,v) => { const e=$(id); if(e) e.textContent=v; };
-const nowStr = () => new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
+const $=id=>document.getElementById(id);
+const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+const fmt=(n,d=2)=>n==null?'--':Number(n).toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtB=n=>{if(!n&&n!==0)return'--';if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(1)+'K';return String(n)};
+const nowStr=()=>new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
+function timeAgo(ds){const m=Math.floor((Date.now()-new Date(ds))/60000);if(m<1)return'방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전'}
+function updateTS(){const t=nowStr();set('ts',t);set('ft','LAST UPDATE: '+t)}
 
-function timeAgo(ds) {
-  const m = Math.floor((Date.now()-new Date(ds))/60000);
-  if (m<1) return '방금';
-  if (m<60) return m+'분 전';
-  const h=Math.floor(m/60);
-  if (h<24) return h+'시간 전';
-  return Math.floor(h/24)+'일 전';
+/* ── 비번 ── */
+const getPW=()=>localStorage.getItem('dpw')||'ada2019';
+function checkPW(){
+  const v=$('pw-input').value;
+  if(v===getPW()){$('lock').style.display='none';sessionStorage.setItem('ok','1')}
+  else{const e=$('pw-err');e.textContent='비밀번호가 틀렸습니다.';$('pw-input').value='';setTimeout(()=>e.textContent='',2000)}
 }
-
-function updateTS() {
-  const t=nowStr();
-  set('ts',t); set('ft','LAST UPDATE: '+t);
+if(sessionStorage.getItem('ok')==='1')$('lock').style.display='none';
+function openPW(){$('pw-modal').classList.add('show');$('m-cur').value='';$('m-new').value='';$('m-con').value='';$('m-msg').textContent='';setTimeout(()=>$('m-cur').focus(),100)}
+function closePW(){$('pw-modal').classList.remove('show')}
+function savePW(){
+  const c=$('m-cur').value,n=$('m-new').value,o=$('m-con').value,m=$('m-msg');
+  if(c!==getPW()){m.style.color='#f85149';m.textContent='현재 비밀번호가 틀렸습니다.';return}
+  if(n.length<4){m.style.color='#f85149';m.textContent='4자 이상 입력해주세요.';return}
+  if(n!==o){m.style.color='#f85149';m.textContent='새 비밀번호가 일치하지 않습니다.';return}
+  localStorage.setItem('dpw',n);m.style.color='#3fb950';m.textContent='✓ 변경되었습니다!';setTimeout(closePW,1200)
 }
+$('pw-modal').addEventListener('click',function(e){if(e.target===this)closePW()});
 
-// ─────────────────────────────────────────────────
-// 가격: 업비트 (KRW 기준) + CoinGecko (글로벌 지표)
-// ─────────────────────────────────────────────────
-let adaKRW=0, btcKRW=0, krwRate=1350;
-let adaUSD_cg=0, btcUSD_cg=0;
-
-async function loadUpbit() {
-  const r   = await fetch('https://api.upbit.com/v1/ticker?markets=KRW-ADA,KRW-BTC,KRW-USDT');
-  const data = await r.json();
-  data.forEach(c => {
-    const chg = c.signed_change_rate*100;
-    const up  = chg>=0;
-    const badge = id => {
-      const el=$(id); if(!el) return;
-      el.className=`chg ${up?'up':'dn'}`;
-      el.textContent=`${up?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%`;
-    };
-    if (c.market==='KRW-USDT') {
-      krwRate=c.trade_price;
-      set('b-krw','₩ '+fmt(krwRate,1));
-    }
-    if (c.market==='KRW-ADA') {
-      adaKRW=c.trade_price;
-      set('a-usd','$'+fmt(adaKRW/krwRate,4));
-      set('a-krw','₩ '+fmt(adaKRW,2)+' 원');
-      set('a-hl',`고 ₩${fmt(c.high_price,2)} · 저 ₩${fmt(c.low_price,2)}`);
-      badge('a-chg');
-    }
-    if (c.market==='KRW-BTC') {
-      btcKRW=c.trade_price;
-      set('b-usd','$'+fmt(btcKRW/krwRate,0));
-      set('b-krw-price','₩ '+fmt(btcKRW,0)+' 원');
-      set('b-hl',`고 ₩${fmt(c.high_price,0)} · 저 ₩${fmt(c.low_price,0)}`);
-      badge('b-chg');
-    }
+/* ── 가격: 업비트 + CoinGecko ── */
+let adaKRW=0,btcKRW=0,krwRate=1350;
+async function loadUpbit(){
+  const r=await fetch('https://api.upbit.com/v1/ticker?markets=KRW-ADA,KRW-BTC,KRW-USDT');
+  const d=await r.json();
+  d.forEach(c=>{
+    const chg=c.signed_change_rate*100,up=chg>=0;
+    const badge=id=>{const e=$(id);if(!e)return;e.className=`chg ${up?'up':'dn'}`;e.textContent=`${up?'▲':'▼'} ${Math.abs(chg).toFixed(2)}%`};
+    if(c.market==='KRW-USDT'){krwRate=c.trade_price;set('b-krw','₩ '+fmt(krwRate,1))}
+    if(c.market==='KRW-ADA'){adaKRW=c.trade_price;set('a-usd','$'+fmt(adaKRW/krwRate,4));set('a-krw','₩ '+fmt(adaKRW,2)+' 원');set('a-hl',`고 ₩${fmt(c.high_price,2)} · 저 ₩${fmt(c.low_price,2)}`);badge('a-chg')}
+    if(c.market==='KRW-BTC'){btcKRW=c.trade_price;set('b-usd','$'+fmt(btcKRW/krwRate,0));set('b-krw-p','₩ '+fmt(btcKRW,0)+' 원');set('b-hl',`고 ₩${fmt(c.high_price,0)} · 저 ₩${fmt(c.low_price,0)}`);badge('b-chg')}
   });
 }
-
-async function loadCoinGecko() {
-  const [mr, gr] = await Promise.all([
+async function loadCG(){
+  const[mr,gr]=await Promise.all([
     fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=cardano,bitcoin&sparkline=false'),
     fetch('https://api.coingecko.com/api/v3/global')
   ]);
-  const mkt = await mr.json();
-  const gbl = await gr.json();
-
-  mkt.forEach(c => {
-    const setKP = (usd, krw, kpId) => {
-      if (!usd||!krw||!krwRate) return;
-      const kp=((krw-usd*krwRate)/(usd*krwRate))*100;
-      const el=$(kpId); if(!el) return;
-      el.style.display='inline';
-      el.className=`kp ${kp>=0?'pos':'neg'}`;
-      el.textContent=`김프 ${kp>=0?'+':''}${kp.toFixed(2)}%`;
-    };
-    if (c.id==='cardano') {
-      adaUSD_cg=c.current_price;
-      set('b-rank','#'+c.market_cap_rank);
-      set('b-mcap','$'+fmtB(c.market_cap));
-      setKP(adaUSD_cg, adaKRW, 'a-kp');
-    }
-    if (c.id==='bitcoin') {
-      btcUSD_cg=c.current_price;
-      setKP(btcUSD_cg, btcKRW, 'b-kp');
-    }
+  const mkt=await mr.json(),gbl=await gr.json();
+  const setKP=(usd,krw,id)=>{if(!usd||!krw||!krwRate)return;const kp=((krw-usd*krwRate)/(usd*krwRate))*100;const e=$(id);if(!e)return;e.style.display='inline';e.className=`kp ${kp>=0?'pos':'neg'}`;e.textContent=`김프 ${kp>=0?'+':''}${kp.toFixed(2)}%`};
+  mkt.forEach(c=>{
+    if(c.id==='cardano'){set('b-rank','#'+c.market_cap_rank);set('b-mcap','$'+fmtB(c.market_cap));setKP(c.current_price,adaKRW,'a-kp')}
+    if(c.id==='bitcoin'){setKP(c.current_price,btcKRW,'b-kp')}
   });
-  const dom=gbl?.data?.market_cap_percentage?.btc;
-  if (dom) set('b-dom',dom.toFixed(1)+'%');
+  const dom=gbl?.data?.market_cap_percentage?.btc;if(dom)set('b-dom',dom.toFixed(1)+'%');
 }
+async function loadPrices(){await loadUpbit().catch(e=>console.error('Upbit:',e));loadCG().catch(e=>console.error('CG:',e))}
 
-async function loadPrices() {
-  await loadUpbit().catch(e=>console.error('Upbit:',e));
-  loadCoinGecko().catch(e=>console.error('CoinGecko:',e));
-}
+/* ── Fear & Greed ── */
+async function loadFNG(){const r=await fetch('https://api.alternative.me/fng/?limit=1');const d=await r.json();const v=d?.data?.[0];if(v)set('b-fng',v.value+' · '+v.value_classification)}
 
-// ─────────────────────────────────────────────────
-// Fear & Greed
-// ─────────────────────────────────────────────────
-async function loadFNG() {
-  const r=await fetch('https://api.alternative.me/fng/?limit=1');
-  const d=await r.json();
-  const v=d?.data?.[0];
-  if(v) set('b-fng',v.value+' · '+v.value_classification);
-}
-
-// ─────────────────────────────────────────────────
-// 온체인 (BTC Mempool)
-// ─────────────────────────────────────────────────
-async function loadOnchain() {
-  try {
-    const [fee,mp]=await Promise.all([
+/* ── 온체인 ── */
+async function loadOnchain(){
+  try{
+    const[fee,mp]=await Promise.all([
       fetch('https://mempool.space/api/v1/fees/recommended').then(r=>r.json()),
       fetch('https://mempool.space/api/mempool').then(r=>r.json()),
     ]);
-    set('b-mp', fmtB(mp.count)+'건');
+    set('b-mp',fmtB(mp.count)+'건');
     $('og').innerHTML=`
       <div class="mc"><div class="ml">BTC 빠른 수수료</div><div class="mv">${fee.fastestFee} sat/vB</div><div class="ms">빠른 처리 기준</div></div>
-      <div class="mc"><div class="ml">BTC 보통 수수료</div><div class="mv">${fee.halfHourFee} sat/vB</div><div class="ms">30분 이내 기준</div></div>
+      <div class="mc"><div class="ml">BTC 보통 수수료</div><div class="mv">${fee.halfHourFee} sat/vB</div><div class="ms">30분 이내</div></div>
       <div class="mc"><div class="ml">BTC Mempool 대기</div><div class="mv">${fmtB(mp.count)}건</div><div class="ms">미확인 트랜잭션</div></div>
-      <div class="mc"><div class="ml">ADA 온체인 탐색기</div><div class="mv" style="font-size:13px"><a href="https://cardanoscan.io" target="_blank" style="color:var(--ada);text-decoration:none">CardanoScan ↗</a></div><div class="ms">실시간 블록 탐색</div></div>
-      <div class="mc"><div class="ml">ADA 스테이킹 현황</div><div class="mv" style="font-size:13px"><a href="https://pool.pm/charts" target="_blank" style="color:var(--ada);text-decoration:none">Pool.pm ↗</a></div><div class="ms">풀 분포 &amp; 스테이크</div></div>
-      <div class="mc"><div class="ml">BTC 탐색기</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc);text-decoration:none">Mempool.space ↗</a></div><div class="ms">실시간 BTC 블록</div></div>
-    `;
-  } catch(e){console.error('Onchain:',e);}
+      <div class="mc"><div class="ml">ADA 탐색기</div><div class="mv" style="font-size:13px"><a href="https://cardanoscan.io" target="_blank" style="color:var(--ada)">CardanoScan ↗</a></div></div>
+      <div class="mc"><div class="ml">ADA 스테이킹</div><div class="mv" style="font-size:13px"><a href="https://pool.pm/charts" target="_blank" style="color:var(--ada)">Pool.pm ↗</a></div></div>
+      <div class="mc"><div class="ml">BTC 탐색기</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc)">Mempool.space ↗</a></div></div>`;
+  }catch(e){console.error('Onchain:',e)}
 }
 
-// ─────────────────────────────────────────────────
-// 피드 공통 렌더러
-// ─────────────────────────────────────────────────
-function renderFeed(cid, items, dotColor) {
-  const el=$(cid); if(!el) return;
-  if (!items?.length) {
-    el.innerHTML=`<div class="smsg">데이터를 가져오지 못했습니다.<br>링크 탭에서 직접 방문해 주세요.</div>`;
-    return;
-  }
+/* ── 피드 공통 ── */
+function renderFeed(cid,items,dot){
+  const el=$(cid);if(!el)return;
+  if(!items?.length){el.innerHTML=`<div class="smsg">데이터를 가져오지 못했습니다.<br>링크 탭에서 직접 방문해 주세요.</div>`;return}
   el.innerHTML=items.map(it=>`
     <a class="fi" href="${it.url}" target="_blank" rel="noopener">
-      <div class="fdot" style="background:${dotColor}"></div>
-      <div class="fc">
-        <div class="ft">${it.title}</div>
-        <div class="fm">
-          <span class="fsrc">${it.src}</span>
-          <span>${it.time}</span>
-          ${it.pills||''}
-        </div>
-      </div>
+      <div class="fdot" style="background:${dot}"></div>
+      <div class="fc"><div class="ft">${it.title}</div><div class="fm"><span class="fsrc">${it.src}</span><span>${it.time}</span>${it.pills||''}</div></div>
       <span class="fa">→</span>
-    </a>
-  `).join('');
+    </a>`).join('');
 }
 
-// ─────────────────────────────────────────────────
-// CryptoPanic — ADA 전용 뉴스
-// ─────────────────────────────────────────────────
-async function loadNewsADA() {
-  const el=$('feed-ada');
-  try {
+/* ── CryptoPanic ADA ── */
+async function loadNewsADA(){
+  try{
     const r=await fetch('https://cryptopanic.com/api/v1/posts/?auth_token=free&currencies=ADA&kind=news&public=true');
     const d=await r.json();
-    const items=(d?.results||[]).slice(0,25).map(p=>({
-      url:   p.url,
-      title: p.title,
-      src:   p.source?.title||'Unknown',
-      time:  timeAgo(p.created_at),
-      pills: '<span class="tag-ada-pill">ADA</span>'
-    }));
-    renderFeed('feed-ada', items, 'var(--ada)');
-  } catch(e) {
-    el.innerHTML=`<div class="smsg">
-      CryptoPanic ADA 뉴스 직접 접근 제한 (CORS)<br>
-      <a href="https://cryptopanic.com/?currencies=ADA" target="_blank" style="color:var(--accent)">→ CryptoPanic ADA ↗</a><br>
-      <a href="https://cointelegraph.com/tags/cardano" target="_blank" style="color:var(--accent)">→ CoinTelegraph Cardano ↗</a><br>
-      <a href="https://ambcrypto.com/category/cardano-ada-news/" target="_blank" style="color:var(--accent)">→ AMBCrypto ADA ↗</a>
-    </div>`;
-  }
+    renderFeed('feed-ada',(d?.results||[]).slice(0,20).map(p=>({url:p.url,title:p.title,src:p.source?.title||'Unknown',time:timeAgo(p.created_at),pills:'<span class="pill-ada">ADA</span>'})),'var(--ada)');
+  }catch(e){$('feed-ada').innerHTML=`<div class="smsg">CORS 제한<br><a href="https://cryptopanic.com/?currencies=ADA" target="_blank" style="color:var(--accent)">→ CryptoPanic ADA ↗</a></div>`}
 }
 
-// ─────────────────────────────────────────────────
-// CryptoPanic — BTC + 주요 크립토 이슈
-// ─────────────────────────────────────────────────
-async function loadNewsBTC() {
-  const el=$('feed-btc');
-  try {
-    // BTC 뉴스 + 중요도 높은 전체 크립토 뉴스 병합
-    const [r1, r2] = await Promise.all([
+/* ── CryptoPanic BTC + 중요 뉴스 ── */
+async function loadNewsBTC(){
+  try{
+    const[r1,r2]=await Promise.all([
       fetch('https://cryptopanic.com/api/v1/posts/?auth_token=free&currencies=BTC&kind=news&public=true'),
       fetch('https://cryptopanic.com/api/v1/posts/?auth_token=free&kind=news&filter=important&public=true'),
     ]);
-    const d1=await r1.json();
-    const d2=await r2.json();
-
-    // 중복 제거 후 합산
+    const[d1,d2]=await Promise.all([r1.json(),r2.json()]);
     const seen=new Set();
-    const merged=[...(d1?.results||[]), ...(d2?.results||[])]
-      .filter(p=>{ if(seen.has(p.id)){return false;} seen.add(p.id); return true; })
-      .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
-      .slice(0,25);
-
-    const items=merged.map(p=>({
-      url:   p.url,
-      title: p.title,
-      src:   p.source?.title||'Unknown',
-      time:  timeAgo(p.created_at),
-      pills: (p.currencies||[]).map(c=>{
-        if(c.code==='BTC') return '<span class="tag-btc-pill">BTC</span>';
-        if(c.code==='ADA') return '<span class="tag-ada-pill">ADA</span>';
-        return `<span style="font-size:8px;color:var(--muted)">${c.code}</span>`;
-      }).join('')
-    }));
-    renderFeed('feed-btc', items, 'var(--btc)');
-  } catch(e) {
-    el.innerHTML=`<div class="smsg">
-      CryptoPanic 직접 접근 제한 (CORS)<br>
-      <a href="https://cryptopanic.com/?currencies=BTC&filter=important" target="_blank" style="color:var(--accent)">→ CryptoPanic BTC 주요 뉴스 ↗</a>
-    </div>`;
-  }
+    const merged=[...(d1?.results||[]),...(d2?.results||[])].filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true}).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,20);
+    renderFeed('feed-btc',merged.map(p=>({url:p.url,title:p.title,src:p.source?.title||'Unknown',time:timeAgo(p.created_at),pills:(p.currencies||[]).map(c=>c.code==='BTC'?'<span class="pill-btc">BTC</span>':c.code==='ADA'?'<span class="pill-ada">ADA</span>':'').join('')})),'var(--btc)');
+  }catch(e){$('feed-btc').innerHTML=`<div class="smsg">CORS 제한<br><a href="https://cryptopanic.com/?currencies=BTC&filter=important" target="_blank" style="color:var(--accent)">→ CryptoPanic BTC ↗</a></div>`}
 }
 
-// ─────────────────────────────────────────────────
-// 국내 뉴스 — 블록미디어 + 코인텔레그래프 KR (rss2json 프록시)
-// ─────────────────────────────────────────────────
-async function loadKRNews() {
-  const el = $('feed-kr');
-  const PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
-
-  const FEEDS = [
-    { url: 'https://www.blockmedia.co.kr/feed',   src: '블록미디어', dot: '#00c8ff' },
-    { url: 'https://kr.cointelegraph.com/rss',    src: '코인텔레그래프KR', dot: '#f7931a' },
+/* ── 국내 뉴스 ── */
+async function loadKR(){
+  const PROXY='https://api.rss2json.com/v1/api.json?rss_url=';
+  const FEEDS=[
+    {url:'https://www.blockmedia.co.kr/feed',src:'블록미디어',dot:'#00c8ff'},
+    {url:'https://kr.cointelegraph.com/rss',src:'코인텔레그래프KR',dot:'#f7931a'},
   ];
-
-  try {
-    const results = await Promise.allSettled(
-      FEEDS.map(f => fetch(PROXY + encodeURIComponent(f.url)).then(r => r.json()).then(d => ({ d, f })))
-    );
-
-    const allItems = [];
-    results.forEach(res => {
-      if (res.status !== 'fulfilled') return;
-      const { d, f } = res.value;
-      (d?.items || []).slice(0, 15).forEach(p => {
-        allItems.push({
-          url:   p.link,
-          title: p.title,
-          src:   f.src,
-          time:  timeAgo(p.pubDate),
-          dot:   f.dot,
-          date:  new Date(p.pubDate)
-        });
-      });
-    });
-
-    // 최신순 정렬
-    allItems.sort((a, b) => b.date - a.date);
-    const top = allItems.slice(0, 30);
-
-    if (!top.length) throw new Error('no items');
-
-    el.innerHTML = top.map(it => `
-      <a class="fi" href="${it.url}" target="_blank" rel="noopener">
-        <div class="fdot" style="background:${it.dot}"></div>
-        <div class="fc">
-          <div class="ft">${it.title}</div>
-          <div class="fm">
-            <span class="fsrc">${it.src}</span>
-            <span>${it.time}</span>
-          </div>
-        </div>
-        <span class="fa">→</span>
-      </a>
-    `).join('');
-  } catch(e) {
-    el.innerHTML = `<div class="smsg">
-      국내 뉴스 로드 실패 (RSS 프록시 오류)<br>
-      <a href="https://www.blockmedia.co.kr" target="_blank" style="color:#00c8ff">→ 블록미디어 ↗</a><br>
-      <a href="https://kr.cointelegraph.com" target="_blank" style="color:#f7931a">→ 코인텔레그래프 KR ↗</a><br>
-      <a href="https://coinness.com" target="_blank" style="color:var(--accent)">→ 코인니스 ↗</a>
-    </div>`;
-  }
+  try{
+    const results=await Promise.allSettled(FEEDS.map(f=>fetch(PROXY+encodeURIComponent(f.url)).then(r=>r.json()).then(d=>({d,f}))));
+    const all=[];
+    results.forEach(res=>{if(res.status!=='fulfilled')return;const{d,f}=res.value;(d?.items||[]).slice(0,15).forEach(p=>all.push({url:p.link,title:p.title,src:f.src,time:timeAgo(p.pubDate),dot:f.dot,date:new Date(p.pubDate)}))});
+    all.sort((a,b)=>b.date-a.date);
+    const el=$('feed-kr');if(!el)return;
+    if(!all.length)throw new Error('no items');
+    el.innerHTML=all.slice(0,25).map(it=>`<a class="fi" href="${it.url}" target="_blank" rel="noopener"><div class="fdot" style="background:${it.dot}"></div><div class="fc"><div class="ft">${it.title}</div><div class="fm"><span class="fsrc">${it.src}</span><span>${it.time}</span></div></div><span class="fa">→</span></a>`).join('');
+  }catch(e){$('feed-kr').innerHTML=`<div class="smsg">RSS 로드 실패<br><a href="https://www.blockmedia.co.kr" target="_blank" style="color:#00c8ff">→ 블록미디어 ↗</a><br><a href="https://kr.cointelegraph.com" target="_blank" style="color:#f7931a">→ 코인텔레그래프 KR ↗</a></div>`}
 }
 
-// ─────────────────────────────────────────────────
-// CoinDesk RSS (rss2json 프록시 — 무료)
-// ─────────────────────────────────────────────────
-async function loadCoinDesk() {
-  const el=$('feed-cd');
-  try {
+/* ── CoinDesk ── */
+async function loadCD(){
+  try{
     const PROXY='https://api.rss2json.com/v1/api.json?rss_url=';
-    const FEED =encodeURIComponent('https://www.coindesk.com/arc/outboundfeeds/rss/');
-    const r=await fetch(PROXY+FEED);
+    const r=await fetch(PROXY+encodeURIComponent('https://www.coindesk.com/arc/outboundfeeds/rss/'));
     const d=await r.json();
-    const items=(d?.items||[]).slice(0,20).map(p=>({
-      url:   p.link,
-      title: p.title,
-      src:   'CoinDesk',
-      time:  timeAgo(p.pubDate),
-      pills: ''
-    }));
-    renderFeed('feed-cd', items, '#f5a623');
-  } catch(e) {
-    el.innerHTML=`<div class="smsg">
-      CoinDesk RSS 로드 실패<br>
-      <a href="https://www.coindesk.com" target="_blank" style="color:var(--accent)">→ CoinDesk 바로가기 ↗</a>
-    </div>`;
-  }
+    renderFeed('feed-cd',(d?.items||[]).slice(0,20).map(p=>({url:p.link,title:p.title,src:'CoinDesk',time:timeAgo(p.pubDate),pills:''})),'#f5a623');
+  }catch(e){$('feed-cd').innerHTML=`<div class="smsg">RSS 로드 실패<br><a href="https://www.coindesk.com" target="_blank" style="color:var(--accent)">→ CoinDesk ↗</a></div>`}
 }
 
-// ─────────────────────────────────────────────────
-// Reddit
-// ─────────────────────────────────────────────────
-async function loadReddit(sub, cid, dot) {
-  const el=$(cid);
-  try {
-    const r=await fetch(`https://www.reddit.com/r/${sub}/hot.json?limit=25`);
+/* ── Reddit ── */
+async function loadReddit(sub,cid,dot){
+  try{
+    const r=await fetch(`https://www.reddit.com/r/${sub}/hot.json?limit=20`);
     const d=await r.json();
-    const items=(d?.data?.children||[]).map(p=>p.data).map(p=>({
-      url:   'https://reddit.com'+p.permalink,
-      title: p.title,
-      src:   'u/'+p.author,
-      time:  '↑'+fmtB(p.ups)+'  💬'+fmtB(p.num_comments),
-      pills: ''
-    }));
-    renderFeed(cid, items, dot);
-  } catch(e) {
-    el.innerHTML=`<div class="smsg">
-      Reddit 직접 접근 제한 (CORS / API 정책)<br>
-      <a href="https://www.reddit.com/r/${sub}/hot" target="_blank" style="color:#ff6030">→ r/${sub} 바로가기 ↗</a>
-    </div>`;
-  }
+    renderFeed(cid,(d?.data?.children||[]).map(p=>p.data).map(p=>({url:'https://reddit.com'+p.permalink,title:p.title,src:'u/'+p.author,time:'↑'+fmtB(p.ups)+'  💬'+fmtB(p.num_comments),pills:''})),dot);
+  }catch(e){$(cid).innerHTML=`<div class="smsg">Reddit CORS 제한<br><a href="https://www.reddit.com/r/${sub}/hot" target="_blank" style="color:#ff6030">→ r/${sub} ↗</a></div>`}
 }
 
-// ─────────────────────────────────────────────────
-// 전체 로드
-// ─────────────────────────────────────────────────
-async function loadAll() {
-  const btn=$('refBtn');
-  btn.classList.add('loading');
-  btn.textContent='⟳ 로딩중...';
-  updateTS();
-
-  await Promise.allSettled([
-    loadPrices(),
-    loadFNG(),
-    loadOnchain(),
-    loadNewsADA(),
-    loadNewsBTC(),
-    loadKRNews(),
-    loadCoinDesk(),
-    loadReddit('cardano',  'feed-r-ada', 'var(--ada)'),
-    loadReddit('Bitcoin',  'feed-r-btc', 'var(--btc)'),
-  ]);
-
-  btn.classList.remove('loading');
-  btn.textContent='⟳ REFRESH ALL';
-  updateTS();
+/* ── 전체 로드 ── */
+async function loadAll(){
+  const btn=$('refBtn');btn.classList.add('loading');btn.textContent='⟳ 로딩중...';updateTS();
+  await Promise.allSettled([loadPrices(),loadFNG(),loadOnchain(),loadNewsADA(),loadNewsBTC(),loadKR(),loadCD(),loadReddit('cardano','feed-r-ada','var(--ada)'),loadReddit('Bitcoin','feed-r-btc','var(--btc)')]);
+  btn.classList.remove('loading');btn.textContent='⟳ REFRESH ALL';updateTS();
 }
 
-document.addEventListener('DOMContentLoaded', loadAll);
+document.addEventListener('DOMContentLoaded',loadAll);
 </script>
 </body>
 </html>
