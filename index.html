@@ -392,7 +392,7 @@ function timeAgo(ds){const m=Math.floor((Date.now()-new Date(ds))/60000);if(m<1)
 function updateTS(){const t=nowStr();set('ts',t);set('ft','LAST UPDATE: '+t)}
 
 /* ── 비번 ── */
-const getPW=()=>localStorage.getItem('dpw')||'ada2019';
+const getPW=()=>localStorage.getItem('dpw')||'!Soul6031';
 function checkPW(){
   const v=$('pw-input').value;
   if(v===getPW()){$('lock').style.display='none';sessionStorage.setItem('ok','1')}
@@ -499,7 +499,7 @@ async function loadKR(){
   const PROXY='https://api.rss2json.com/v1/api.json?rss_url=';
   const FEEDS=[
     {url:'https://www.blockmedia.co.kr/feed',src:'블록미디어',dot:'#00c8ff'},
-    {url:'https://kr.cointelegraph.com/rss',src:'코인텔레그래프KR',dot:'#f7931a'},
+    {url:'https://kr.cointelegraph.com/rss/tag/bitcoin',src:'코인텔레그래프KR',dot:'#f7931a'},
   ];
   try{
     const results=await Promise.allSettled(FEEDS.map(f=>fetch(PROXY+encodeURIComponent(f.url)).then(r=>r.json()).then(d=>({d,f}))));
