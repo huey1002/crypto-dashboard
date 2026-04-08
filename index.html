@@ -26,42 +26,6 @@ body::before{content:'';position:fixed;inset:0;
 a{color:inherit;text-decoration:none}
 
 /* ════════════════════════════════
-   잠금화면 & 비번 모달
-════════════════════════════════ */
-#lock{position:fixed;inset:0;background:var(--bg);z-index:9999;
-  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px}
-.lk-brand{font-family:var(--disp);font-size:48px;letter-spacing:4px;
-  background:linear-gradient(135deg,#fff 0%,var(--ada) 55%,var(--btc) 100%);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.lk-sub{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:2px;margin-top:-16px}
-.lk-box{display:flex;flex-direction:column;align-items:center;gap:12px;
-  background:var(--sur);border:1px solid var(--bdrb);border-radius:6px;padding:32px 40px;min-width:280px}
-.lk-label{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px}
-.lk-inp{background:var(--bg);border:1px solid var(--bdrb);border-radius:3px;color:var(--tx);
-  font-family:var(--mono);font-size:18px;letter-spacing:4px;padding:10px 18px;
-  outline:none;text-align:center;width:100%;transition:border-color .2s}
-.lk-inp:focus{border-color:var(--ada)}
-.lk-btn{background:var(--ada);border:none;border-radius:3px;color:#fff;cursor:pointer;
-  font-family:var(--mono);font-size:11px;letter-spacing:2px;padding:10px;width:100%;transition:opacity .2s}
-.lk-btn:hover{opacity:.85}
-.lk-err{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:1px;min-height:16px}
-
-#pw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:8888;align-items:center;justify-content:center}
-#pw-modal.show{display:flex}
-.pm-box{background:var(--sur);border:1px solid var(--bdrb);border-radius:6px;padding:28px 32px;width:320px;display:flex;flex-direction:column;gap:14px}
-.pm-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);border-bottom:1px solid var(--bdr);padding-bottom:10px}
-.pm-row{display:flex;flex-direction:column;gap:5px}
-.pm-row label{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase}
-.pm-row input{background:var(--bg);border:1px solid var(--bdrb);border-radius:3px;color:var(--tx);
-  font-family:var(--mono);font-size:14px;padding:8px 12px;outline:none;transition:border-color .2s}
-.pm-row input:focus{border-color:var(--ada)}
-.pm-btns{display:flex;gap:8px}
-.pm-btns button{flex:1;border:none;border-radius:3px;padding:9px;font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer}
-.pm-save{background:var(--ada);color:#fff}
-.pm-cancel{background:var(--bdrb);color:var(--muted)}
-.pm-msg{font-family:var(--mono);font-size:9px;min-height:14px;letter-spacing:1px}
-
-/* ════════════════════════════════
    레이아웃 래퍼
 ════════════════════════════════ */
 .w{position:relative;z-index:1;max-width:1300px;margin:0 auto;padding:0 20px 64px}
@@ -85,7 +49,6 @@ header{display:flex;align-items:flex-end;justify-content:space-between;
 .ref-btn.loading{opacity:.5;cursor:not-allowed}
 .set-btn{background:transparent;border:1px solid var(--bdrb);color:var(--muted);
   padding:7px 12px;font-size:13px;cursor:pointer;border-radius:2px;transition:all .2s}
-.set-btn:hover{border-color:var(--ada);color:var(--tx)}
 
 /* ════════════════════════════════
    요약 바
@@ -211,34 +174,6 @@ footer p{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1
 </head>
 <body>
 
-<!-- ══ 잠금화면 ══ -->
-<div id="lock">
-  <div class="lk-brand">ADA · BTC</div>
-  <div class="lk-sub">PERSONAL DASHBOARD · PRIVATE</div>
-  <div class="lk-box">
-    <div class="lk-label">🔒 비밀번호 입력</div>
-    <input class="lk-inp" id="pw-input" type="password" placeholder="••••••••"
-      onkeydown="if(event.key==='Enter')checkPW()">
-    <button class="lk-btn" onclick="checkPW()">ENTER</button>
-    <div class="lk-err" id="pw-err"></div>
-  </div>
-</div>
-
-<!-- ══ 비번 변경 모달 ══ -->
-<div id="pw-modal">
-  <div class="pm-box">
-    <div class="pm-title">🔑 비밀번호 변경</div>
-    <div class="pm-row"><label>현재 비밀번호</label><input type="password" id="m-cur"></div>
-    <div class="pm-row"><label>새 비밀번호</label><input type="password" id="m-new"></div>
-    <div class="pm-row"><label>새 비밀번호 확인</label><input type="password" id="m-con"></div>
-    <div class="pm-msg" id="m-msg"></div>
-    <div class="pm-btns">
-      <button class="pm-cancel" onclick="closePW()">취소</button>
-      <button class="pm-save" onclick="savePW()">변경 저장</button>
-    </div>
-  </div>
-</div>
-
 <!-- ══ 메인 ══ -->
 <div class="w">
 
@@ -249,9 +184,7 @@ footer p{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1
   </div>
   <div class="hdr-r">
     <div class="ts" id="ts">--</div>
-    <div class="hdr-btns">
-      <button class="set-btn" onclick="openPW()">⚙️ 비번 변경</button>
-      <button class="ref-btn" id="refBtn" onclick="loadAll()">⟳ REFRESH ALL</button>
+    <div class="hdr-btns">      <button class="ref-btn" id="refBtn" onclick="loadAll()">⟳ REFRESH ALL</button>
     </div>
   </div>
 </header>
@@ -401,24 +334,6 @@ const nowStr=()=>new Date().toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
 function timeAgo(ds){const m=Math.floor((Date.now()-new Date(ds))/60000);if(m<1)return'방금';if(m<60)return m+'분 전';const h=Math.floor(m/60);if(h<24)return h+'시간 전';return Math.floor(h/24)+'일 전'}
 function updateTS(){const t=nowStr();set('ts',t);set('ft','LAST UPDATE: '+t)}
 
-/* ── 비번 ── */
-const getPW=()=>localStorage.getItem('dpw')||'!Soul6031';
-function checkPW(){
-  const v=$('pw-input').value;
-  if(v===getPW()){$('lock').style.display='none';sessionStorage.setItem('ok','1')}
-  else{const e=$('pw-err');e.textContent='비밀번호가 틀렸습니다.';$('pw-input').value='';setTimeout(()=>e.textContent='',2000)}
-}
-if(sessionStorage.getItem('ok')==='1')$('lock').style.display='none';
-function openPW(){$('pw-modal').classList.add('show');$('m-cur').value='';$('m-new').value='';$('m-con').value='';$('m-msg').textContent='';setTimeout(()=>$('m-cur').focus(),100)}
-function closePW(){$('pw-modal').classList.remove('show')}
-function savePW(){
-  const c=$('m-cur').value,n=$('m-new').value,o=$('m-con').value,m=$('m-msg');
-  if(c!==getPW()){m.style.color='#f85149';m.textContent='현재 비밀번호가 틀렸습니다.';return}
-  if(n.length<4){m.style.color='#f85149';m.textContent='4자 이상 입력해주세요.';return}
-  if(n!==o){m.style.color='#f85149';m.textContent='새 비밀번호가 일치하지 않습니다.';return}
-  localStorage.setItem('dpw',n);m.style.color='#3fb950';m.textContent='✓ 변경되었습니다!';setTimeout(closePW,1200)
-}
-$('pw-modal').addEventListener('click',function(e){if(e.target===this)closePW()});
 
 /* ── 가격: 업비트 + CoinGecko ── */
 let adaKRW=0,btcKRW=0,krwRate=1350;
