@@ -329,7 +329,7 @@ footer p{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1
 
 <!-- CoinDesk -->
 <div class="sec">
-  <div class="sh"><span class="stag stag-news">COINDESK</span><span class="st">외신 주요 기사</span><span class="sa" onclick="loadCD()">↻</span></div>
+  <div class="sh"><span class="stag stag-news">GLOBAL NEWS</span><span class="st">외신 주요 기사 (CoinDesk · CoinTelegraph · Decrypt · Bitcoin Magazine · CryptoSlate · Investing.com)</span><span class="sa" onclick="loadCD()">↻</span></div>
   <div id="feed-cd" class="flist"><div class="smsg">로딩 중...</div></div>
 </div>
 
@@ -368,16 +368,26 @@ footer p{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:1
       <a class="lk" href="https://www.coingecko.com/en/coins/cardano" target="_blank">CoinGecko ADA</a>
       <a class="lk" href="https://coinmarketcap.com/currencies/cardano" target="_blank">CoinMarketCap</a>
       <a class="lk" href="https://cryptopanic.com/?currencies=ADA,BTC" target="_blank">CryptoPanic</a>
-      <a class="lk" href="https://www.coindesk.com" target="_blank">CoinDesk</a>
       <a class="lk" href="https://alternative.me/crypto/fear-and-greed-index" target="_blank">Fear &amp; Greed</a>
       <a class="lk" href="https://upbit.com/exchange?code=CRIX.UPBIT.KRW-ADA" target="_blank">업비트 ADA</a>
       <a class="lk" href="https://upbit.com/exchange?code=CRIX.UPBIT.KRW-BTC" target="_blank">업비트 BTC</a>
     </div>
   </div>
+  <div class="lg">
+    <div class="lgt">외신 미디어</div>
+    <div class="lcs">
+      <a class="lk" href="https://www.coindesk.com" target="_blank">CoinDesk</a>
+      <a class="lk" href="https://cointelegraph.com" target="_blank">CoinTelegraph</a>
+      <a class="lk" href="https://decrypt.co" target="_blank">Decrypt</a>
+      <a class="lk" href="https://bitcoinmagazine.com" target="_blank">Bitcoin Magazine</a>
+      <a class="lk" href="https://cryptoslate.com" target="_blank">CryptoSlate</a>
+      <a class="lk" href="https://kr.investing.com/news/cryptocurrency-news" target="_blank">Investing.com KR</a>
+    </div>
+  </div>
 </div>
 
 <footer>
-  <p>DATA: UPBIT · COINGECKO · MEMPOOL.SPACE · CRYPTOPANIC · COINDESK · REDDIT</p>
+  <p>DATA: UPBIT · COINGECKO · MEMPOOL.SPACE · COINDESK · COINTELEGRAPH · DECRYPT · BITCOIN MAGAZINE · CRYPTOSLATE · INVESTING.COM · REDDIT · BLOCKMEDIA</p>
   <p id="ft">LAST UPDATE: --</p>
 </footer>
 </div>
@@ -443,20 +453,35 @@ async function loadFNG(){const r=await fetch('https://api.alternative.me/fng/?li
 
 /* ── 온체인 ── */
 async function loadOnchain(){
+  // 링크 카드는 항상 표시 (CORS 실패와 무관)
+  const staticCards=`
+    <div class="mc"><div class="ml">ADA 탐색기</div><div class="mv" style="font-size:13px"><a href="https://cardanoscan.io" target="_blank" style="color:var(--ada)">CardanoScan ↗</a></div><div class="ms">실시간 블록 탐색</div></div>
+    <div class="mc"><div class="ml">ADA 스테이킹</div><div class="mv" style="font-size:13px"><a href="https://pool.pm/charts" target="_blank" style="color:var(--ada)">Pool.pm ↗</a></div><div class="ms">풀 분포 & 스테이크</div></div>
+    <div class="mc"><div class="ml">BTC 탐색기</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc)">Mempool.space ↗</a></div><div class="ms">수수료·블록 확인</div></div>`;
+
+  // 타임아웃 3초
+  const timeout=ms=>new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms));
   try{
-    const[fee,mp]=await Promise.all([
-      fetch('https://mempool.space/api/v1/fees/recommended').then(r=>r.json()),
-      fetch('https://mempool.space/api/mempool').then(r=>r.json()),
+    const[fee,mp]=await Promise.race([
+      Promise.all([
+        fetch('https://mempool.space/api/v1/fees/recommended').then(r=>r.json()),
+        fetch('https://mempool.space/api/mempool').then(r=>r.json()),
+      ]),
+      timeout(3000)
     ]);
     set('b-mp',fmtB(mp.count)+'건');
     $('og').innerHTML=`
       <div class="mc"><div class="ml">BTC 빠른 수수료</div><div class="mv">${fee.fastestFee} sat/vB</div><div class="ms">빠른 처리 기준</div></div>
       <div class="mc"><div class="ml">BTC 보통 수수료</div><div class="mv">${fee.halfHourFee} sat/vB</div><div class="ms">30분 이내</div></div>
       <div class="mc"><div class="ml">BTC Mempool 대기</div><div class="mv">${fmtB(mp.count)}건</div><div class="ms">미확인 트랜잭션</div></div>
-      <div class="mc"><div class="ml">ADA 탐색기</div><div class="mv" style="font-size:13px"><a href="https://cardanoscan.io" target="_blank" style="color:var(--ada)">CardanoScan ↗</a></div></div>
-      <div class="mc"><div class="ml">ADA 스테이킹</div><div class="mv" style="font-size:13px"><a href="https://pool.pm/charts" target="_blank" style="color:var(--ada)">Pool.pm ↗</a></div></div>
-      <div class="mc"><div class="ml">BTC 탐색기</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc)">Mempool.space ↗</a></div></div>`;
-  }catch(e){console.error('Onchain:',e)}
+      ${staticCards}`;
+  }catch(e){
+    // CORS 또는 타임아웃 → 링크 카드만 표시
+    $('og').innerHTML=`
+      <div class="mc"><div class="ml">BTC 수수료</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc)">Mempool.space ↗</a></div><div class="ms">직접 확인</div></div>
+      <div class="mc"><div class="ml">BTC Mempool</div><div class="mv" style="font-size:13px"><a href="https://mempool.space" target="_blank" style="color:var(--btc)">Mempool.space ↗</a></div><div class="ms">대기 트랜잭션</div></div>
+      ${staticCards}`;
+  }
 }
 
 /* ── 피드 공통 ── */
@@ -514,12 +539,47 @@ async function loadKR(){
 
 /* ── CoinDesk ── */
 async function loadCD(){
+  const PROXY='https://api.rss2json.com/v1/api.json?rss_url=';
+  const FEEDS=[
+    {url:'https://www.coindesk.com/arc/outboundfeeds/rss/',         src:'CoinDesk',        dot:'#f5a623'},
+    {url:'https://cointelegraph.com/rss',                           src:'CoinTelegraph',   dot:'#02aaa4'},
+    {url:'https://decrypt.co/feed',                                 src:'Decrypt',         dot:'#7c4dff'},
+    {url:'https://bitcoinmagazine.com/feed',                        src:'Bitcoin Magazine', dot:'#f7931a'},
+    {url:'https://cryptoslate.com/feed/',                           src:'CryptoSlate',     dot:'#3d7af5'},
+    {url:'https://investing.com/rss/news_301.rss',                  src:'Investing.com',   dot:'#e84142'},
+  ];
   try{
-    const PROXY='https://api.rss2json.com/v1/api.json?rss_url=';
-    const r=await fetch(PROXY+encodeURIComponent('https://www.coindesk.com/arc/outboundfeeds/rss/'));
-    const d=await r.json();
-    renderFeed('feed-cd',(d?.items||[]).slice(0,20).map(p=>({url:p.link,title:p.title,src:'CoinDesk',time:timeAgo(p.pubDate),pills:''})),'#f5a623');
-  }catch(e){$('feed-cd').innerHTML=`<div class="smsg">RSS 로드 실패<br><a href="https://www.coindesk.com" target="_blank" style="color:var(--accent)">→ CoinDesk ↗</a></div>`}
+    const results=await Promise.allSettled(
+      FEEDS.map(f=>fetch(PROXY+encodeURIComponent(f.url)).then(r=>r.json()).then(d=>({d,f})))
+    );
+    const all=[];
+    results.forEach(res=>{
+      if(res.status!=='fulfilled')return;
+      const{d,f}=res.value;
+      (d?.items||[]).slice(0,12).forEach(p=>{
+        all.push({url:p.link,title:p.title,src:f.src,dot:f.dot,time:timeAgo(p.pubDate),date:new Date(p.pubDate),pills:''});
+      });
+    });
+    all.sort((a,b)=>b.date-a.date);
+    const el=$('feed-cd');if(!el)return;
+    if(!all.length)throw new Error('no items');
+    el.innerHTML=all.slice(0,40).map(it=>`
+      <a class="fi" href="${it.url}" target="_blank" rel="noopener">
+        <div class="fdot" style="background:${it.dot}"></div>
+        <div class="fc">
+          <div class="ft">${it.title}</div>
+          <div class="fm"><span class="fsrc" style="color:${it.dot}">${it.src}</span><span>${it.time}</span></div>
+        </div>
+        <span class="fa">→</span>
+      </a>`).join('');
+  }catch(e){
+    $('feed-cd').innerHTML=`<div class="smsg">
+      RSS 로드 실패<br>
+      <a href="https://www.coindesk.com" target="_blank" style="color:#f5a623">→ CoinDesk ↗</a>
+      <a href="https://cointelegraph.com" target="_blank" style="color:#02aaa4">→ CoinTelegraph ↗</a>
+      <a href="https://decrypt.co" target="_blank" style="color:#7c4dff">→ Decrypt ↗</a>
+    </div>`;
+  }
 }
 
 /* ── Reddit ── */
